@@ -3,10 +3,10 @@ function Test-DotNetVersion {
         $dotnetVersion = dotnet --version 2>&1
         Write-Host "Detected .NET version $dotnetVersion"
 
-        if ($dotnetVersion -match '^([89]|\d{2,})\.0\.\d+$') {
+        if ($dotnetVersion -match '^(\d+)\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$' -and [int]$Matches[1] -ge 9) {
             return 1
         } else {
-            Write-Error "CLI build error! Version seems to be outdated or improperly formatted."
+            Write-Error "The CLI targets net9.0 and requires .NET SDK 9 or newer."
             return 0
         }
     } catch {
@@ -56,7 +56,7 @@ try {
     # The CLI export does not always include dependency DLLs (compiler bug?) - force re-creating files!
     Remove-Item "CLI\bin\Release\net9.0\win-x64\publish\" -Recurse -ErrorAction Ignore
 
-    if (Test-DotNetVersion -eq 1) {
+    if (Test-DotNetVersion) {
         dotnet publish CLI
         Copy-Item -Recurse "CLI\bin\Release\net9.0\win-x64\publish" "build\cli"
     }
